@@ -1,0 +1,88 @@
+openapi: 3.1.0
+info:
+  title: API Gateway Patterns Lab
+  version: 1.0.0
+  description: Declarative edge contract separating routing, JWT auth, rate limiting, and client-owned BFF aggregation.
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  headers:
+    X-Correlation-ID:
+      description: Request correlation ID injected at the gateway edge when omitted by caller.
+      schema:
+        type: string
+  responses:
+    Unauthorized:
+      description: Missing, invalid, or expired HS256 JWT token.
+    TooManyRequests:
+      description: Client token bucket exhausted; inspect Retry-After header.
+    ServiceUnavailable:
+      description: Upstream failed or circuit breaker is OPEN (fast-fail).
+paths:
+  /api/products/{id}:
+    get:
+      summary: Fetch canonical product resource (public, rate-limited)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Product payload
+          headers:
+            X-Correlation-ID:
+              $ref: "#/components/headers/X-Correlation-ID"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /api/orders:
+    post:
+      summary: Create order (JWT required, forwarded X-Auth-Subject)
+      security:
+        - BearerAuth: []
+      responses:
+        "201":
+          description: Order created
+          headers:
+            X-Correlation-ID:
+              $ref: "#/components/headers/X-Correlation-ID"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /web/product-summary/{id}:
+    get:
+      summary: Desktop Web BFF rich product summary
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Full desktop summary payload
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+  /mobile/product-summary/{id}:
+    get:
+      summary: Mobile BFF compact product summary
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Compact mobile summary payload
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"

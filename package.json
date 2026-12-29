@@ -1,0 +1,19 @@
+{
+  "name": "api-gateway-patterns-lab",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Zero-dependency TypeScript API Gateway lab: declarative routing, HS256 JWT auth, token-bucket rate limiting, retry-storm vs. circuit breaker simulation, and Web/Mobile BFF separation.",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "demo": "node src/demo.ts",
+    "test": "node --test test/gateway.test.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "typescript": "^5.8.3"
+  }
+}

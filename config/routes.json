@@ -1,0 +1,30 @@
+[
+  {
+    "prefix": "/api/products",
+    "service": "products",
+    "authRequired": false,
+    "rateLimitPerMinute": 120,
+    "timeoutMs": 500
+  },
+  {
+    "prefix": "/api/orders",
+    "service": "orders",
+    "authRequired": true,
+    "rateLimitPerMinute": 60,
+    "timeoutMs": 500
+  },
+  {
+    "prefix": "/web/product-summary",
+    "service": "web-bff",
+    "authRequired": false,
+    "rateLimitPerMinute": 120,
+    "timeoutMs": 800
+  },
+  {
+    "prefix": "/mobile/product-summary",
+    "service": "mobile-bff",
+    "authRequired": false,
+    "rateLimitPerMinute": 120,
+    "timeoutMs": 800
+  }
+]
